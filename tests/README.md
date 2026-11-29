@@ -54,6 +54,9 @@ flowchart TD
 
 ## Running Tests
 
+Prepare the [locked development environment](../docs/SETUP.md#setup) from the repository root.
+Use the [locked offline checks](../docs/SETUP.md#verify-local-authoring-and-website-assembly) to leave the session startup fixture out of the run.
+
 ```bash
 # Run all tests (auto-starts Ollama if installed)
 uv run pytest
@@ -418,10 +421,7 @@ ollama list
 
 For continuous integration:
 
-1. **Without Ollama**: Run unit tests only
-   ```bash
-   uv run pytest tests/test_config_loader.py tests/test_parser.py tests/test_utils.py
-   ```
+1. Use the [locked offline checks](../docs/SETUP.md#verify-local-authoring-and-website-assembly) in jobs without Ollama.
 
 2. **With Ollama**: Install Ollama in CI environment
    ```bash

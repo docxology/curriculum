@@ -173,7 +173,10 @@ class TestLLMTimeoutHandling:
         except LLMError as e:
             # Should mention timeout and include request ID
             error_msg = str(e).lower()
-            assert "timeout" in error_msg or "timed out" in error_msg or "connection" in error_msg
+            if "pre-flight check failed" in error_msg:
+                assert "ollama service unreachable." in error_msg
+            else:
+                assert "timeout" in error_msg or "timed out" in error_msg or "connection" in error_msg
             # Error should include request ID in format [request_id]
             assert "[" in str(e) and "]" in str(e)
     
@@ -582,7 +585,7 @@ class TestErrorMessages:
 class TestHangingRequests:
     """Test scenarios where requests might hang."""
     
-    def test_timeout_enforcement(self, llm_config):
+    def test_timeout_enforcement(self, llm_config, skip_if_no_ollama):
         """Test that timeouts are properly enforced."""
         # Set very short timeout
         llm_config["timeout"] = 0.1  # 100ms
@@ -727,7 +730,11 @@ class TestTimeoutScenarios:
             client.generate("Test")
         except LLMError as e:
             error_msg = str(e).lower()
-            assert "timeout" in error_msg or "connection" in error_msg
+            if "pre-flight check failed" in error_msg:
+                assert "ollama service unreachable." in error_msg
+                assert error_msg.startswith("[req:") and "]" in error_msg
+            else:
+                assert "timeout" in error_msg or "connection" in error_msg
     
     def test_timeout_with_long_generation(self, llm_config, skip_if_no_ollama):
         """Test timeout during long generation."""
