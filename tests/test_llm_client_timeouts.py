@@ -111,7 +111,7 @@ class TestTimeoutHandling:
         # The actual detection happens in _parse_streaming_response
         assert hasattr(client, '_parse_streaming_response')
     
-    def test_timeout_error_message_quality(self, llm_config):
+    def test_timeout_error_message_quality(self, llm_config, skip_if_no_ollama):
         """Test that timeout errors provide actionable guidance."""
         # Create a client with very short timeout to force timeout
         short_timeout_config = llm_config.copy()
@@ -168,7 +168,7 @@ class TestTimeoutConfiguration:
         assert isinstance(result, str)
         assert len(result) > 0
     
-    def test_very_long_timeout_warning(self, llm_config, caplog):
+    def test_very_long_timeout_warning(self, llm_config, caplog, skip_if_no_ollama):
         """Test that very long timeouts generate warnings."""
         client = OllamaClient(llm_config)
         

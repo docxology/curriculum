@@ -130,6 +130,9 @@ This directory contains the comprehensive test suite for the educational course 
 
 ## Running Tests
 
+Prepare the [locked development environment](../docs/SETUP.md#setup) from the repository root.
+Use the [locked offline checks](../docs/SETUP.md#verify-local-authoring-and-website-assembly) to leave the session startup fixture out of the run.
+
 ### All Tests (Auto-Start Ollama)
 ```bash
 # Auto-starts Ollama if installed, runs all tests
@@ -139,11 +142,10 @@ uv run pytest
 uv run pytest --cov=src --cov-report=html
 ```
 
-### Fast Unit Tests Only (No Ollama)
-```bash
-# Run only tests that don't require Ollama (~5s)
-uv run pytest tests/test_config_loader.py tests/test_parser.py tests/test_utils.py tests/test_cleanup.py tests/test_helpers_extended.py tests/test_parser_edge_cases.py tests/test_outline_generator_noninteractive.py tests/test_content_analysis.py
-```
+### Fast Offline Verification
+
+Run the [locked offline checks](../docs/SETUP.md#verify-local-authoring-and-website-assembly). The documented command disables the
+session startup fixture with `--noconftest`.
 
 ### Integration Tests Only (Require Ollama)
 ```bash
@@ -404,11 +406,9 @@ uv run pytest tests/test_file.py::test_function -s
 
 ## CI/CD Considerations
 
-### Without Ollama (Fast Unit Tests)
-```bash
-# Run only unit tests in CI
-uv run pytest tests/test_config_loader.py tests/test_parser.py tests/test_utils.py tests/test_cleanup.py tests/test_helpers_extended.py tests/test_parser_edge_cases.py tests/test_outline_generator_noninteractive.py tests/test_content_analysis.py
-```
+### Without Ollama
+
+Use the [locked offline checks](../docs/SETUP.md#verify-local-authoring-and-website-assembly) in CI.
 
 ### With Ollama (Full Suite)
 ```yaml
@@ -522,10 +522,8 @@ pytest -m "integration"      # Run only integration tests
 
 ### Pattern 1: Fast Development Cycle
 
-```bash
-# Run only fast unit tests (~5s)
-uv run pytest tests/test_config_loader.py tests/test_parser.py tests/test_utils.py tests/test_cleanup.py
-```
+Use the [locked offline checks](../docs/SETUP.md#verify-local-authoring-and-website-assembly) for local configuration, parsing and
+website checks.
 
 ### Pattern 2: Full Test Suite
 

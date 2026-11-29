@@ -116,7 +116,9 @@ def llm_client(test_config):
 class TestFormatGeneratorErrorHandling:
     """Test error handling in format generators."""
     
-    def test_lecture_generator_empty_module_info(self, test_config, llm_client):
+    def test_lecture_generator_empty_module_info(
+        self, test_config, llm_client, skip_if_no_ollama
+    ):
         """Test lecture generator with empty module info."""
         generator = LectureGenerator(test_config, llm_client)
         
