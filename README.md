@@ -1,5 +1,7 @@
 # Educational Course Generator
 
+**Publication:** Educational Course Generator — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.17954165](https://doi.org/10.5281/zenodo.17954165) · [Cite this work](CITATION.cff)
+
 Curriculum turns course specifications into outline JSON and session-level
 materials. Authors can supply hand-written Markdown and Mermaid sources.
 The optional local Ollama stages draft outlines and content. The static site
