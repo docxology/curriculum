@@ -19,8 +19,9 @@ rest of the package.
 The entry point validates the local YAML files, including the structure of
 `llm_config.yaml`. Stage 06 can generate HTML offline. The CLI returns `0` on
 assembly success and `1` on configuration or assembly failures, including a
-missing outline, invalid JSON, or an outline with no modules. A failure to open
-the browser after writing the page is reported as a warning.
+missing outline, invalid JSON, or an outline with no modules. If the browser
+launch raises after assembly, the CLI logs a warning and still exits with
+status `0`.
 
 ## Python entry points
 
