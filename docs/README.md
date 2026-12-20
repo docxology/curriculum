@@ -25,6 +25,7 @@
   [module organization](MODULE_ORGANIZATION.md) explain how the stages fit together.
 - [API](API.md), [extensions](EXTENSION.md), [error handling](ERROR_HANDLING.md),
   [performance](PERFORMANCE.md), and [contributing](CONTRIBUTING.md) cover implementation.
+- [Offline website API](api/README.md) describes the Stage 06 CLI and Python contract.
 - The [canonical manuscript](manuscript/README.md) documents the observed
   fixture and the pinned rendering commands.
 - [Historical project notes](other/README.md) include the
