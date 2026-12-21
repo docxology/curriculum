@@ -5,6 +5,20 @@ form the canonical source. The study uses existing fixture inputs to test
 course website assembly. The [earlier scope audit](../other/curriculum_manuscript_scope_audit.md)
 and tracked course outputs remain historical records.
 
+## Software citations
+
+The [bibliography](references.bib) cites the [Educational Course Generator
+source snapshot](https://github.com/docxology/curriculum/tree/631283f86efeba34f5a27629a4c58516a9fb4d30)
+dated 13 November 2026. That commit precedes the manuscript study checkout.
+Use the reviewed study commit for the build below. The Python distribution
+name is `educational-materials-generator`.
+
+The [Zenodo version 0.1 deposit](https://doi.org/10.5281/zenodo.17954166)
+corresponds to [Git tag 0.1](https://github.com/docxology/curriculum/tree/0.1).
+Its [concept DOI](https://doi.org/10.5281/zenodo.17954165) identifies the
+software archive across versions. The [fixture-study manuscript](config.yaml)
+is currently unreleased.
+
 ## Render from a clean checkout
 
 Install Git, uv, Graphviz, Pandoc `3.14`, and XeLaTeX with the
