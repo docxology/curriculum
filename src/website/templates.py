@@ -77,8 +77,14 @@ def generate_html(
     course_level = course_data.get("level", "")
     course_description = course_data.get("description", "")
     
-    # Serialize modules data for JavaScript
-    modules_json = json.dumps(modules_data, indent=2)
+    # Serialize modules data for JavaScript. Escape characters that could
+    # terminate the inline <script> element or break out of it.
+    modules_json = (
+        json.dumps(modules_data, indent=2)
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+    )
     
     # Generate meta description for SEO
     meta_description = course_description[:160] if course_description else f"Course materials for {course_name}"

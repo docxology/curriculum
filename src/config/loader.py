@@ -5,7 +5,7 @@ files for the course generator system.
 """
 
 import logging
-import time
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import yaml
@@ -14,6 +14,10 @@ from src.utils.helpers import slugify
 
 
 logger = logging.getLogger(__name__)
+
+# Course template / output folder names are used as path components and must stay
+# inside config/courses/ and the output base directory.
+_COURSE_NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 
 
 class ConfigurationError(Exception):
@@ -55,6 +59,33 @@ class ConfigLoader:
         self._output_config: Optional[Dict] = None
         self._current_course_template: Optional[str] = None  # Track current course template name
         
+    @staticmethod
+    def _validate_course_name(course_name: str, context: str = "course name") -> str:
+        """Validate a course name used as a path component.
+
+        Args:
+            course_name: Course template / output folder name
+            context: Label used in error messages
+
+        Returns:
+            The validated course name
+
+        Raises:
+            ConfigurationError: If the name is empty or contains path traversal
+                or unsupported characters.
+        """
+        if not isinstance(course_name, str) or not course_name.strip():
+            raise ConfigurationError(f"Invalid {context}: must be a non-empty string")
+
+        if not _COURSE_NAME_PATTERN.match(course_name):
+            raise ConfigurationError(
+                f"Invalid {context} '{course_name}': only letters, digits, "
+                "hyphens, and underscores are allowed (no path separators, "
+                "'..', or absolute paths)."
+            )
+
+        return course_name
+
     def _load_yaml(self, filename: str) -> Dict[str, Any]:
         """Load a YAML configuration file.
         
@@ -144,9 +175,16 @@ class ConfigLoader:
             >>> template = loader.load_course_template("biology")
             >>> # Returns: {"course": {...}}
         """
+        course_name = self._validate_course_name(course_name, "course template")
         courses_dir = self.config_dir / "courses"
         template_file = courses_dir / f"{course_name}.yaml"
-        
+
+        resolved_courses_dir = courses_dir.resolve()
+        if not template_file.resolve().is_relative_to(resolved_courses_dir):
+            raise ConfigurationError(
+                f"Invalid course template '{course_name}': path escapes {courses_dir}"
+            )
+
         if not template_file.exists():
             available = [c["name"] for c in self.list_available_courses()]
             raise ConfigurationError(
@@ -653,22 +691,6 @@ class ConfigLoader:
         config = self.load_llm_config()
         llm_params = config.get("llm", {})
         
-        # #region agent log
-        import json
-        try:
-            with open('/Users/4d/Documents/GitHub/biology/.cursor/debug.log', 'a') as f:
-                f.write(json.dumps({
-                    "sessionId": "debug-session",
-                    "runId": "config-load",
-                    "hypothesisId": "B",
-                    "location": "loader.py:618",
-                    "message": "LLM parameters loaded from config",
-                    "data": {"timeout": llm_params.get("timeout"), "model": llm_params.get("model")},
-                    "timestamp": int(time.time() * 1000)
-                }) + "\n")
-        except: pass
-        # #endregion
-        
         return llm_params
     
     def get_operation_timeout(self, operation: str) -> int:
@@ -764,10 +786,18 @@ class ConfigLoader:
         # If no course name specified, derive from default course config
         if not course_name:
             course_name = self._get_default_course_short_name()
-        
+
+        course_name = self._validate_course_name(course_name, "course name")
+
         # Construct course-specific paths (always use subfolder structure)
         base_dir = Path(output_config.get('base_directory', 'output'))
         course_dir = base_dir / course_name
+
+        resolved_base_dir = base_dir.resolve()
+        if not course_dir.resolve().is_relative_to(resolved_base_dir):
+            raise ConfigurationError(
+                f"Invalid course name '{course_name}': output path escapes {base_dir}"
+            )
         directories = output_config.get('directories', {})
         
         # Create course-specific directory paths

@@ -80,6 +80,7 @@ class OllamaHealthMonitor:
             Dict with model status:
             - loaded: bool - True if model is currently loaded
             - available: bool - True if model exists (may not be loaded)
+            - check_failed: bool - True if the model list could not be queried
             - processor: Optional[str] - Processor info (e.g., "100% GPU")
             - size: Optional[str] - Model size if loaded
         """
@@ -101,22 +102,24 @@ class OllamaHealthMonitor:
         
         # Check if model exists (available to load)
         is_available = self._check_model_exists(model)
-        
+
         return {
             "loaded": is_loaded,
-            "available": is_available,
+            "available": is_available is True,
+            "check_failed": is_available is None,
             "processor": processor,
             "size": size
         }
-    
-    def _check_model_exists(self, model: str) -> bool:
+
+    def _check_model_exists(self, model: str) -> Optional[bool]:
         """Check if model exists in Ollama (may not be loaded).
-        
+
         Args:
             model: Model name to check
-            
+
         Returns:
-            True if model exists, False otherwise
+            True if the model exists, False if it does not, or None when the
+            model list could not be retrieved (check failed).
         """
         try:
             response = requests.get(self.models_url, timeout=5)
@@ -130,9 +133,9 @@ class OllamaHealthMonitor:
                 if model == model_name or model_name.startswith(f"{model}:"):
                     return True
             return False
-        except Exception:
-            # If we can't check, assume it might exist
-            return True
+        except Exception as e:
+            logger.warning(f"Could not check whether model '{model}' exists: {e}")
+            return None
     
     def get_diagnostics(self) -> Dict[str, Any]:
         """Collect comprehensive diagnostics about Ollama service.

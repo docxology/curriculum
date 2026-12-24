@@ -118,6 +118,26 @@ class TestScripts:
         assert "Module 1" in js
         assert "Session 1" in js
 
+    def test_search_escaping_helpers_present(self):
+        """Search highlighting escapes regex metacharacters and HTML output."""
+        js = scripts.get_javascript(json.dumps([]))
+
+        assert "function escapeRegExp" in js
+        assert "function highlightSnippet" in js
+        assert "new RegExp(`(${escapeRegExp(query)})`, 'gi')" in js
+        assert "highlightSnippet(result.snippet, query)" in js
+        assert "escapeHtml(result.moduleName)" in js
+        assert "escapeHtml(result.sessionTitle)" in js
+        assert "escapeHtml(result.contentType)" in js
+
+    def test_breadcrumbs_escape_outline_data(self):
+        """Breadcrumb markup escapes outline-supplied names."""
+        js = scripts.get_javascript(json.dumps([]))
+
+        assert "escapeHtml(moduleName)" in js
+        assert "escapeHtml(sessionTitle)" in js
+        assert "escapeHtml(contentTypeName)" in js
+
 
 
 

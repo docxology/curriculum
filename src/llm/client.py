@@ -427,6 +427,21 @@ class OllamaClient:
                 logger.error(error_msg, exc_info=True)
                 raise LLMError(error_msg)
                 
+    @staticmethod
+    def _compute_stream_timeout_limits(timeout: int) -> tuple[float, float, float]:
+        """Compute adaptive streaming timeout limits for a base timeout.
+
+        Returns:
+            Tuple of (initial stream timeout, maximum adaptive timeout,
+            per-extension step). Limits are 1.5x, 3.5x, and 0.5x the base
+            timeout respectively, matching the documented adaptive behavior.
+        """
+        return (
+            timeout * 1.5,
+            timeout * 3.5,
+            timeout * 0.5,
+        )
+
     def _parse_streaming_response(
         self, 
         response: requests.Response, 
@@ -469,9 +484,10 @@ class OllamaClient:
         last_chunk_time = stream_start_time
         chunk_count = 0
         bytes_received = 0
-        base_stream_timeout = timeout * 1.5  # Base stream timeout: 1.5x connection timeout
+        base_stream_timeout, max_adaptive_extension, extension_step = (
+            self._compute_stream_timeout_limits(timeout)
+        )
         max_stream_time = base_stream_timeout  # Current effective timeout (may be extended adaptively)
-        max_adaptive_extension = timeout * 2.0  # Maximum total timeout (3.5x base timeout)
         progress_log_interval = self.progress_log_interval  # Use configurable interval (default: 2.0s)
         waiting_log_interval = 10.0  # Log waiting status every 10 seconds if no chunks
         stuck_detection_interval = 30.0  # Detect stuck streams after 30s without progress
@@ -481,7 +497,6 @@ class OllamaClient:
         first_chunk_time = None
         last_text_length = 0  # Track text growth for progress detection
         last_text_check_time = stream_start_time
-        adaptive_extension_applied = False  # Track if we've extended timeout
         
         logger.info(f"[{request_id}] Starting stream parsing, waiting for first chunk...")
         logger.debug(f"[{request_id}] Entering iter_lines() loop - this will block until first line arrives or timeout")
@@ -509,15 +524,13 @@ class OllamaClient:
                     
                     # Extend timeout if making progress and haven't exceeded max
                     if is_making_progress and elapsed > max_stream_time * 0.8 and max_stream_time < max_adaptive_extension:
-                        extension = min(timeout * 0.5, max_adaptive_extension - max_stream_time)
+                        extension = min(extension_step, max_adaptive_extension - max_stream_time)
                         if extension > 0:
                             max_stream_time += extension
-                            if not adaptive_extension_applied:
-                                logger.info(
-                                    f"[{request_id}] Stream making progress - extending timeout by {extension:.1f}s "
-                                    f"(new limit: {max_stream_time:.1f}s, max: {max_adaptive_extension:.1f}s)"
-                                )
-                                adaptive_extension_applied = True
+                            logger.info(
+                                f"[{request_id}] Stream making progress - extending timeout by {extension:.1f}s "
+                                f"(new limit: {max_stream_time:.1f}s, max: {max_adaptive_extension:.1f}s)"
+                            )
                     
                     # Update text tracking
                     if time_since_text_check > 5.0:
