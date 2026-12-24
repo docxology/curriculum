@@ -418,6 +418,51 @@ class TestTemplates:
         assert "<!DOCTYPE html>" in html
         assert "Test" in html
 
+    def test_generate_html_escapes_inline_script_breakout(self):
+        """Outline/content payloads cannot terminate the inline script block."""
+        payload = "</script><img src=x onerror=alert(1)>"
+        modules_data = [
+            {
+                "module_id": 1,
+                "module_name": payload,
+                "sessions": [
+                    {
+                        "session_number": 1,
+                        "session_title": payload,
+                        "content": {"lecture": payload},
+                    }
+                ],
+            }
+        ]
+
+        html = templates.generate_html({"name": "Test"}, modules_data)
+
+        assert payload not in html
+        assert "</script><img" not in html
+        assert "\\u003c/script\\u003e" in html
+
+    def test_generate_html_escapes_navigation_titles(self):
+        """Module and session titles are HTML-escaped in navigation."""
+        payload = "<img src=x onerror=alert(1)>"
+        modules_data = [
+            {
+                "module_id": 1,
+                "module_name": payload,
+                "sessions": [
+                    {
+                        "session_number": 1,
+                        "session_title": payload,
+                        "content": {},
+                    }
+                ],
+            }
+        ]
+
+        html = templates.generate_html({"name": "Test"}, modules_data)
+
+        assert "<img src=x" not in html
+        assert "&lt;img src=x" in html
+
 
 
 

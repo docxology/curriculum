@@ -182,3 +182,17 @@ class TestTimeoutConfiguration:
         # May or may not warn depending on exact threshold, but should handle gracefully
         # The important thing is it doesn't crash
 
+
+class TestAdaptiveTimeoutLimits:
+    """Verify the documented adaptive streaming timeout bounds."""
+
+    def test_limits_match_documented_multipliers(self, llm_config):
+        """Stream timeout starts at 1.5x and can extend to 3.5x the base timeout."""
+        client = OllamaClient(llm_config)
+
+        initial, maximum, step = client._compute_stream_timeout_limits(180)
+
+        assert initial == 270.0
+        assert maximum == 630.0
+        assert step == 90.0
+

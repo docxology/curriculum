@@ -667,3 +667,39 @@ class TestConfigLoader:
         assert intervals["heartbeat_interval"] == 5.0
         assert intervals["progress_log_interval"] == 2.0
 
+
+class TestCourseNameValidation:
+    """Validate that course names cannot escape configured directories."""
+
+    @pytest.mark.parametrize(
+        "bad_name",
+        ["../../tmp", "../escape", "/tmp/evil", "a/b", "a\\b", "..", "", "has space"],
+    )
+    def test_load_course_template_rejects_traversal(self, bad_name):
+        """Course template names with traversal or separators are rejected."""
+        loader = ConfigLoader("config")
+
+        with pytest.raises(ConfigurationError, match="Invalid course template"):
+            loader.load_course_template(bad_name)
+
+    @pytest.mark.parametrize(
+        "bad_name",
+        ["../../tmp", "../escape", "/tmp/evil", "a/b", "a\\b", "..", "has space"],
+    )
+    def test_get_output_paths_rejects_traversal(self, bad_name):
+        """Output paths reject course names that escape the output directory."""
+        loader = ConfigLoader("config")
+
+        with pytest.raises(ConfigurationError, match="Invalid course name"):
+            loader.get_output_paths(bad_name)
+
+    def test_valid_course_template_and_output_path(self):
+        """Valid course names continue to resolve normally."""
+        loader = ConfigLoader("config")
+
+        template = loader.load_course_template("biology")
+        paths = loader.get_output_paths("biology")
+
+        assert template
+        assert paths["course_name"] == "biology"
+

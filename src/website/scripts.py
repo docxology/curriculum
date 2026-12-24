@@ -133,12 +133,9 @@ def get_javascript(modules_json: str) -> str:
             }}
             
             const html = results.slice(0, 10).map(result => {{
-                const highlighted = result.snippet.replace(
-                    new RegExp(`(${{query}})`, 'gi'),
-                    '<span class="search-highlight">$1</span>'
-                );
-                return `<div class="search-result-item" data-module-id="${{result.moduleId}}" data-session="${{result.sessionNum}}" data-content-type="${{result.contentType}}">
-                    <strong>${{result.moduleName}} - ${{result.sessionTitle}} - ${{result.contentType}}</strong><br>
+                const highlighted = highlightSnippet(result.snippet, query);
+                return `<div class="search-result-item" data-module-id="${{escapeHtml(result.moduleId)}}" data-session="${{escapeHtml(result.sessionNum)}}" data-content-type="${{escapeHtml(result.contentType)}}">
+                    <strong>${{escapeHtml(result.moduleName)}} - ${{escapeHtml(result.sessionTitle)}} - ${{escapeHtml(result.contentType)}}</strong><br>
                     <small>${{highlighted}}...</small>
                 </div>`;
             }}).join('');
@@ -380,7 +377,7 @@ def get_javascript(modules_json: str) -> str:
         function updateBreadcrumbs(moduleName, sessionTitle, contentTypeName) {{
             if (!breadcrumbs) return;
             // contentTypeName is already the display name calculated in loadContent
-            breadcrumbs.innerHTML = `<a href="#" onclick="showWelcome(); return false;">Course</a> <span>›</span> <a href="#" onclick="event.preventDefault();">${{moduleName}}</a> <span>›</span> <a href="#" onclick="event.preventDefault();">${{sessionTitle}}</a> <span>›</span> <span>${{contentTypeName}}</span>`;
+            breadcrumbs.innerHTML = `<a href="#" onclick="showWelcome(); return false;">Course</a> <span>›</span> <a href="#" onclick="event.preventDefault();">${{escapeHtml(moduleName)}}</a> <span>›</span> <a href="#" onclick="event.preventDefault();">${{escapeHtml(sessionTitle)}}</a> <span>›</span> <span>${{escapeHtml(contentTypeName)}}</span>`;
         }}
         
         // Add copy buttons to code blocks
@@ -561,8 +558,29 @@ def get_javascript(modules_json: str) -> str:
         // Escape HTML helper
         function escapeHtml(text) {{
             const div = document.createElement('div');
-            div.textContent = text;
+            div.textContent = text == null ? '' : String(text);
             return div.innerHTML;
+        }}
+        
+        // Escape regular expression metacharacters
+        function escapeRegExp(text) {{
+            return String(text).replace(/[.*+?^${{}}()|[\\]\\\\]/g, '\\\\$&');
+        }}
+        
+        // Highlight query matches in a plain-text snippet, escaping HTML output
+        function highlightSnippet(text, query) {{
+            const value = text == null ? '' : String(text);
+            if (!query) return escapeHtml(value);
+            try {{
+                const pattern = new RegExp(`(${{escapeRegExp(query)}})`, 'gi');
+                return value.split(pattern).map((part, index) => (
+                    index % 2 === 1
+                        ? `<span class="search-highlight">${{escapeHtml(part)}}</span>`
+                        : escapeHtml(part)
+                )).join('');
+            }} catch (e) {{
+                return escapeHtml(value);
+            }}
         }}
         
         // Keyboard navigation
