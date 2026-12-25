@@ -6,7 +6,7 @@ Complete guide for contributing to the educational course Generator, including d
 
 | Aspect | Details |
 |--------|---------|
-| **Development Setup** | Python 3.10+, uv, Ollama |
+| **Development Setup** | Python 3.11+, uv, Ollama |
 | **Code Standards** | PEP 8, type hints, docstrings |
 | **Testing** | pytest, no mocks, real implementations |
 | **Documentation** | Google-style docstrings, update docs |
@@ -19,7 +19,7 @@ Complete guide for contributing to the educational course Generator, including d
 ### Prerequisites
 
 **Required**:
-- **Python**: 3.10 or higher
+- **Python**: 3.11 or higher
 - **uv**: Package manager
 - **Ollama**: LLM runtime (for integration tests)
 - **git**: Version control
@@ -33,7 +33,7 @@ Complete guide for contributing to the educational course Generator, including d
 1. **Fork and clone repository**:
    ```bash
    git clone <your-fork-url>
-   cd biology
+   cd curriculum
    ```
 
 2. **Install dependencies**:
@@ -233,7 +233,7 @@ uv run pytest --cov=src --cov-report=term-missing
 # Fork repository on GitHub
 # Clone your fork
 git clone <your-fork-url>
-cd biology
+cd curriculum
 ```
 
 ### Step 2: Create Branch

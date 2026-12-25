@@ -16,4 +16,8 @@ The assembled HTML contained the lecture's Cell Theory heading and a
 reference to the Mermaid browser library. This run inspected the document
 locally and did not load its external browser assets.
 
-![Observed website assembly. The outline supplied 2 module buttons and 6 session buttons. The lecture and Mermaid file supplied 2 material buttons under the first session.](../../output/figures/fixture_assembly.png)
+These observations are reproducible with the [offline fixture](../OFFLINE_FIXTURE.md).
+When run, the fixture records the navigation and material counts above in
+`output/data/fixture_receipt.json` in its disposable working project; the
+assembly figure is generated alongside that receipt rather than tracked here.
+

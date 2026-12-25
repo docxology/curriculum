@@ -463,6 +463,28 @@ class TestTemplates:
         assert "<img src=x" not in html
         assert "&lt;img src=x" in html
 
+    def test_generate_html_escapes_module_id_attributes(self):
+        """Quote-bearing module IDs cannot inject HTML attributes."""
+        payload = '1" onmouseover="alert(1)'
+        modules_data = [
+            {
+                "module_id": payload,
+                "module_name": "Safe",
+                "sessions": [
+                    {
+                        "session_number": 1,
+                        "session_title": "Session",
+                        "content": {},
+                    }
+                ],
+            }
+        ]
+
+        html = templates.generate_html({"name": "Test"}, modules_data)
+
+        assert 'onmouseover="alert(1)"' not in html
+        assert 'data-module-id="1&quot; onmouseover=&quot;alert(1)"' in html
+
 
 
 

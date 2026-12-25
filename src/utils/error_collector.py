@@ -4,6 +4,7 @@ This module provides a centralized error collection system that categorizes
 and tracks errors/warnings by severity, type, content type, and context.
 """
 
+from collections import defaultdict
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 from enum import Enum

@@ -52,6 +52,10 @@ class SmartRetrySystem:
     
     Tracks retry patterns, learns from failures, and adapts strategies.
     """
+
+    # Minimum number of recorded samples required before a low success rate
+    # is allowed to suppress retries.
+    MIN_SAMPLE_SIZE = 5
     
     def __init__(self, max_history: int = 100):
         """Initialize smart retry system.
@@ -131,6 +135,46 @@ class SmartRetrySystem:
         if self.stats.total_attempts > 0:
             self.stats.success_rate = self.stats.successful_attempts / self.stats.total_attempts
     
+    def _categorize_error(self, error_message: str) -> str:
+        """Classify an error message into a retry category.
+
+        Args:
+            error_message: Error message to classify
+
+        Returns:
+            Error category name
+        """
+        error_lower = error_message.lower()
+
+        if any(kw in error_lower for kw in ['format', 'missing question marks', 'missing', 'do not have']):
+            return "format"
+        if any(kw in error_lower for kw in ['word count', 'too many', 'too few', 'exceeds', 'below']):
+            return "content_length"
+        if any(kw in error_lower for kw in ['only', 'require', 'need']):
+            return "completeness"
+        if any(kw in error_lower for kw in ['no questions detected', 'no examples', 'no sections']):
+            return "missing_content"
+        return "unknown"
+
+    def _pattern_category(self, pattern: RetryPattern) -> str:
+        """Determine the error category for a recorded retry pattern.
+
+        Generators record attempts with a generic ``validation`` error type, so
+        the message itself is also classified when no known category is present
+        in the recorded error type.
+
+        Args:
+            pattern: Recorded retry pattern
+
+        Returns:
+            Error category name
+        """
+        recorded_type = pattern.error_type.lower()
+        for category in ("format", "content_length", "completeness", "missing_content"):
+            if category in recorded_type:
+                return category
+        return self._categorize_error(pattern.error_message)
+
     def analyze_error_pattern(self, error_message: str, content_type: str) -> Dict[str, Any]:
         """Analyze error message to identify pattern and suggest strategy.
         
@@ -141,29 +185,16 @@ class SmartRetrySystem:
         Returns:
             Dictionary with pattern analysis and suggested strategy
         """
-        error_lower = error_message.lower()
-        
-        # Identify error category
-        error_category = "unknown"
+        error_category = self._categorize_error(error_message)
         suggested_strategy = RetryStrategy.ENHANCED
         
-        if any(kw in error_lower for kw in ['format', 'missing question marks', 'missing', 'do not have']):
-            error_category = "format"
-            suggested_strategy = RetryStrategy.ENHANCED
-        elif any(kw in error_lower for kw in ['word count', 'too many', 'too few', 'exceeds', 'below']):
-            error_category = "content_length"
-            suggested_strategy = RetryStrategy.ENHANCED
-        elif any(kw in error_lower for kw in ['only', 'require', 'need']):
-            error_category = "completeness"
-            suggested_strategy = RetryStrategy.ENHANCED
-        elif any(kw in error_lower for kw in ['no questions detected', 'no examples', 'no sections']):
-            error_category = "missing_content"
+        if error_category == "missing_content":
             suggested_strategy = RetryStrategy.SIMPLIFIED
         
         # Check if we've seen this pattern before
         similar_patterns = [
             p for p in self.pattern_history
-            if p.content_type == content_type and error_category in p.error_type.lower()
+            if p.content_type == content_type and self._pattern_category(p) == error_category
         ]
         
         # Find most successful strategy for this pattern
@@ -181,7 +212,8 @@ class SmartRetrySystem:
             'error_category': error_category,
             'suggested_strategy': suggested_strategy,
             'similar_patterns_found': len(similar_patterns),
-            'success_rate_for_category': self._calculate_category_success_rate(error_category, content_type)
+            'success_rate_for_category': self._calculate_category_success_rate(error_category, content_type),
+            'category_sample_size': len(similar_patterns)
         }
     
     def _calculate_category_success_rate(self, error_category: str, content_type: str) -> float:
@@ -192,11 +224,11 @@ class SmartRetrySystem:
             content_type: Content type
             
         Returns:
-            Success rate (0.0-1.0)
+            Success rate (0.0-1.0), or 0.0 when no samples exist
         """
         category_patterns = [
             p for p in self.pattern_history
-            if p.content_type == content_type and error_category in p.error_type.lower()
+            if p.content_type == content_type and self._pattern_category(p) == error_category
         ]
         
         if not category_patterns:
@@ -223,18 +255,21 @@ class SmartRetrySystem:
         Returns:
             Tuple of (should_retry, suggested_strategy)
         """
-        if attempt_count >= max_retries:
+        if attempt_count > max_retries:
             return False, None
         
         # Analyze error pattern
         analysis = self.analyze_error_pattern(error_message, content_type)
         
-        # Check success rate for this category
+        # Check success rate for this category only once enough samples exist
         success_rate = analysis['success_rate_for_category']
+        sample_size = analysis['category_sample_size']
         
-        # If success rate is very low (<20%), don't retry
-        if success_rate < 0.2 and attempt_count > 0:
-            logger.debug(f"Low success rate ({success_rate:.1%}) for error category, skipping retry")
+        if sample_size >= self.MIN_SAMPLE_SIZE and success_rate < 0.2 and attempt_count > 0:
+            logger.debug(
+                f"Low success rate ({success_rate:.1%} over {sample_size} samples) "
+                "for error category, skipping retry"
+            )
             return False, None
         
         # Use suggested strategy

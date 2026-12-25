@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional
 
 from src.config.loader import ConfigLoader
 from src.utils.helpers import ensure_directory, slugify
+from src.utils.outline_ids import OutlineIdentifierError, normalize_outline_modules
 from src.website import content_loader
 from src.website import templates
 
@@ -130,7 +131,15 @@ class WebsiteGenerator:
             
         Returns:
             Module data dictionary with loaded content
+
+        Raises:
+            ValueError: If a module or session identifier is malformed
         """
+        try:
+            normalize_outline_modules([module])
+        except OutlineIdentifierError as exc:
+            raise ValueError(f"Invalid outline identifier: {exc}") from exc
+
         module_id = module.get("module_id", 0)
         module_name = module.get("module_name", f"Module {module_id}")
         sessions = module.get("sessions", [])

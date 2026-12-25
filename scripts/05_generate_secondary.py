@@ -76,11 +76,6 @@ Examples:
         help="Path to specific outline file (default: most recent in output/outlines/ or scripts/output/outlines/).",
     )
     parser.add_argument(
-        "--validate",
-        action="store_true",
-        help="Validate generated content for quality issues.",
-    )
-    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Show what would be generated without calling LLM.",
@@ -117,7 +112,6 @@ def main() -> int:
     logger.info("")
 
     config_info = {
-        "Content Validation": "ENABLED" if args.validate else "DISABLED",
         "Dry Run": "ENABLED (no LLM calls)" if args.dry_run else "DISABLED",
         "Log File": str(log_file) if log_file else "None"
     }
