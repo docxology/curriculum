@@ -20,5 +20,8 @@ and use the [pipeline guide](docs/PIPELINE_GUIDE.md) for model-backed stages.
 The historical repository archive is available through its
 [Zenodo DOI](https://doi.org/10.5281/zenodo.17954165). See
 [CITATION.cff](CITATION.cff) for the software author and repository.
-The [license](LICENSE) is Creative Commons Attribution-NonCommercial-NoDerivatives
-4.0 International.
+
+## License
+
+Code is licensed under [MIT](LICENSE). Documentation, the technical note and the
+course materials under `output/` are licensed under [CC BY 4.0](LICENSE-CONTENT.md).
