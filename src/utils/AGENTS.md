@@ -1042,6 +1042,23 @@ if warnings:
     print("Diagram warnings:", warnings)
 ```
 
+## Outline Identifier Normalization
+
+```python
+from src.utils.outline_ids import (
+    OutlineIdentifierError,
+    coerce_positive_int,
+    normalize_outline_modules,
+)
+```
+
+`normalize_outline_modules(modules)` coerces outline `module_id` and
+`session_number` values (including numeric strings) to positive integers in
+place. Malformed values raise `OutlineIdentifierError` naming the offending
+module or session. Outline generation, config loading, pipeline loading, and
+website generation all call this helper so downstream path formatting can rely
+on integer identifiers.
+
 ## See Also
 
 - **For Humans**: [README.md](README.md) - Human-readable guide with examples

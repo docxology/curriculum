@@ -60,12 +60,6 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Path to specific outline JSON (default: most recent in output/outlines/ or scripts/output/outlines/).",
     )
-    parser.add_argument(
-        "--sessions",
-        type=int,
-        default=None,
-        help="Override number of sessions per module (optional).",
-    )
     return parser.parse_args()
 
 

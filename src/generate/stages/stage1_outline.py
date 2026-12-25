@@ -16,6 +16,7 @@ from typing import Dict, Any, Optional
 from src.config.loader import ConfigLoader
 from src.llm.client import OllamaClient
 from src.utils.helpers import ensure_directory, format_timestamp
+from src.utils.outline_ids import OutlineIdentifierError, normalize_outline_modules
 from src.utils.logging_setup import (
     log_section_header,
     log_parameters,
@@ -313,7 +314,13 @@ class OutlineGenerator:
                     if field not in session:
                         logger.error(f"Module {i}, Session {j} missing field: {field}")
                         return False
-        
+
+        try:
+            normalize_outline_modules(modules)
+        except OutlineIdentifierError as exc:
+            logger.error(f"Invalid outline identifier: {exc}")
+            return False
+
         logger.info("Outline JSON validation successful")
         return True
     

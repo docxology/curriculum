@@ -203,11 +203,12 @@ def _generate_navigation_html(modules_data: List[Dict[str, Any]]) -> str:
     
     for module in modules_data:
         module_id = module.get("module_id", 0)
+        module_id_attr = escape_html(str(module_id))
         module_name = module.get("module_name", f"Module {module_id}")
         sessions = module.get("sessions", [])
         
         html_parts.append('                <li class="module-item">')
-        html_parts.append(f'                    <button class="module-button" data-module-id="{module_id}" aria-expanded="false">')
+        html_parts.append(f'                    <button class="module-button" data-module-id="{module_id_attr}" aria-expanded="false">')
         html_parts.append(f'                        <span class="module-name">{escape_html(module_name)}</span>')
         html_parts.append('                        <span class="expand-icon">▼</span>')
         html_parts.append('                    </button>')
@@ -216,10 +217,14 @@ def _generate_navigation_html(modules_data: List[Dict[str, Any]]) -> str:
         for session in sessions:
             session_num = session.get("session_number", 0)
             session_title = session.get("session_title", f"Session {session_num}")
-            session_key = f"session_{session_num:02d}"
+            if isinstance(session_num, int) and not isinstance(session_num, bool):
+                session_key = f"session_{session_num:02d}"
+            else:
+                session_key = f"session_{session_num}"
+            session_key_attr = escape_html(session_key)
             
             html_parts.append('                        <li class="session-item">')
-            html_parts.append(f'                            <button class="session-button" data-module-id="{module_id}" data-session="{session_key}" aria-expanded="false">')
+            html_parts.append(f'                            <button class="session-button" data-module-id="{module_id_attr}" data-session="{session_key_attr}" aria-expanded="false">')
             html_parts.append(f'                                <span class="session-name">{escape_html(session_title)}</span>')
             html_parts.append('                                <span class="expand-icon">▼</span>')
             html_parts.append('                            </button>')
@@ -253,7 +258,7 @@ def _generate_navigation_html(modules_data: List[Dict[str, Any]]) -> str:
                 
                 if has_content:
                     html_parts.append('                                <li>')
-                    html_parts.append(f'                                    <button class="content-button" data-module-id="{module_id}" data-session="{session_key}" data-content-type="{content_type}">')
+                    html_parts.append(f'                                    <button class="content-button" data-module-id="{module_id_attr}" data-session="{session_key_attr}" data-content-type="{escape_html(content_type)}">')
                     html_parts.append(f'                                        {escape_html(display_name)}')
                     html_parts.append('                                    </button>')
                     html_parts.append('                                </li>')
@@ -264,7 +269,7 @@ def _generate_navigation_html(modules_data: List[Dict[str, Any]]) -> str:
                 if key.startswith("diagram_"):
                     diagram_count += 1
                     html_parts.append('                                <li>')
-                    html_parts.append(f'                                    <button class="content-button" data-module-id="{module_id}" data-session="{session_key}" data-content-type="{key}">')
+                    html_parts.append(f'                                    <button class="content-button" data-module-id="{module_id_attr}" data-session="{session_key_attr}" data-content-type="{escape_html(key)}">')
                     html_parts.append(f'                                        Diagram {diagram_count}')
                     html_parts.append('                                    </button>')
                     html_parts.append('                                </li>')

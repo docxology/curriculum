@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 from src.utils.helpers import slugify
+from src.utils.outline_ids import OutlineIdentifierError, normalize_outline_modules
 
 
 logger = logging.getLogger(__name__)
@@ -531,10 +532,17 @@ class ConfigLoader:
                 outline_data = json.load(f)
             
             modules = outline_data.get('modules', [])
+            try:
+                modules = normalize_outline_modules(modules)
+            except OutlineIdentifierError as exc:
+                logger.error(f"Invalid outline identifier: {exc}")
+                raise ConfigurationError(f"Invalid outline identifier: {exc}") from exc
             logger.info(f"Loaded {len(modules)} modules from outline: {outline_file.name}")
             
             return modules
             
+        except ConfigurationError:
+            raise
         except json.JSONDecodeError as e:
             logger.error(f"Failed to parse JSON outline: {e}")
             return []

@@ -337,9 +337,6 @@ uv run python3 scripts/05_generate_secondary.py --all --types application visual
 # Use specific outline JSON file
 uv run python3 scripts/05_generate_secondary.py --outline scripts/output/outlines/course_outline_20241208.json
 
-# Validate content quality after generation
-uv run python3 scripts/05_generate_secondary.py --all --validate
-
 # Dry-run to preview without calling LLM
 uv run python3 scripts/05_generate_secondary.py --modules 1 --dry-run
 ```
@@ -350,7 +347,6 @@ uv run python3 scripts/05_generate_secondary.py --modules 1 --dry-run
 - **Session Context Synthesis**: Reads all primary materials from session folder for context
 - **Automatic Outline Discovery**: Searches multiple locations for latest outline
 - **Content Cleanup**: Automatic removal of conversational artifacts and placeholder standardization
-- **Validation Mode** (`--validate`): Post-generation quality checking
 - **Dry-Run Mode** (`--dry-run`): Preview what would be generated without making LLM calls
 
 **Requirements**:
@@ -813,8 +809,8 @@ cat output/outlines/course_outline_*.json | jq '.modules[] | {module_id, module_
 # Step 5: Generate one module as test
 uv run python3 scripts/04_generate_primary.py --modules 1
 
-# Step 6: Validate content quality
-uv run python3 scripts/05_generate_secondary.py --modules 1 --validate
+# Step 6: Generate secondary materials for one module
+uv run python3 scripts/05_generate_secondary.py --modules 1
 ```
 
 **Result**: Validated setup with sample content before full generation

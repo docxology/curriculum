@@ -20,6 +20,7 @@ from src.generate.formats.study_notes import StudyNotesGenerator
 from src.generate.formats.labs import LabGenerator
 from src.generate.processors.parser import OutlineParser
 from src.utils.helpers import ensure_directory, slugify
+from src.utils.outline_ids import OutlineIdentifierError, normalize_outline_modules
 from src.utils.logging_setup import log_section_header
 from src.utils.error_collector import ErrorCollector
 from src.utils.summary_generator import generate_stage_summary
@@ -304,7 +305,12 @@ class ContentGenerator:
             try:
                 with open(self.outline_path, 'r', encoding='utf-8') as f:
                     logger.info(f"Using explicit outline: {self.outline_path}")
-                    return json.load(f)
+                    data = json.load(f)
+                normalize_outline_modules(data.get('modules', []))
+                return data
+            except OutlineIdentifierError as e:
+                logger.error(f"Invalid outline identifier: {e}")
+                return None
             except Exception as e:
                 logger.error(f"Failed to load explicit outline: {e}")
                 return None
@@ -320,7 +326,12 @@ class ContentGenerator:
         # Load and parse the JSON
         try:
             with open(outline_path, 'r', encoding='utf-8') as f:
-                return json.load(f)
+                data = json.load(f)
+            normalize_outline_modules(data.get('modules', []))
+            return data
+        except OutlineIdentifierError as e:
+            logger.error(f"Invalid outline identifier: {e}")
+            return None
         except Exception as e:
             logger.error(f"Failed to load JSON outline from {outline_path}: {e}")
             return None

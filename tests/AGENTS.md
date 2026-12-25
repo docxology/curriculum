@@ -16,11 +16,11 @@ This directory contains the comprehensive test suite for the educational course 
 
 ## Test Statistics
 
-- **Total**: 688 collected tests across 35 test files + 10 fixture files
+- **Total**: 735 collected tests across 39 test files + 10 fixture files (verified 2026-12-24 with `uv run pytest --collect-only -q`)
 - **Coverage**: 30% without Ollama, 75% with integration tests
 - **Speed**: `uv run pytest -m unit` ≈ 1.5 min (measured on an external drive); integration tests additionally need Ollama
 
-## Test Files (35 files)
+## Test Files (39 files)
 
 ### Unit Tests (No Ollama Required)
 
@@ -32,28 +32,31 @@ This directory contains the comprehensive test suite for the educational course 
 6. **test_cleanup.py** (35 tests) - Content cleanup and validation
 7. **test_outline_generator_noninteractive.py** (15 tests) - Non-interactive outline tests
 8. **test_content_analysis.py** (10 tests) - Content analysis utilities
-9. **test_error_collector.py** (15 tests) - Error collection utilities
+9. **test_error_collector.py** (17 tests) - Error collection utilities
 10. **test_summary_generator.py** (8 tests) - Summary generation utilities
-11. **test_website_generator.py** (10 tests) - WebsiteGenerator class (initialization, generation, error handling)
+11. **test_website_generator.py** (11 tests) - WebsiteGenerator class (initialization, generation, error handling)
 12. **test_website_content_loader.py** (18 tests) - Content discovery and loading functions
-13. **test_website_templates.py** (25 tests) - HTML template generation and markdown conversion
+13. **test_website_templates.py** (31 tests) - HTML template generation and markdown conversion
 14. **test_website_scripts.py** (13 tests) - JavaScript code generation and functionality
 15. **test_website_scripts_interaction.py** (11 tests) - JavaScript event handler interaction behavior
 16. **test_website_styles.py** (6 tests) - CSS stylesheet generation
 17. **test_logging_setup.py** (38 tests) - Logging configuration and setup
+18. **test_smart_retry.py** (4 tests) - Smart retry decisions and pattern learning
+19. **test_outline_ids.py** (15 tests) - Outline identifier validation and normalization
+20. **test_cli_flags.py** (2 tests) - Removed no-op CLI flags are rejected
 
-**Total unit tests**: 643 marked `unit` (42 skip when Ollama is unavailable)
+**Total unit tests**: 690 marked `unit` (643 pass without Ollama; 47 skip when Ollama is unavailable; verified 2026-12-24)
 
 ### Integration Tests (Require Ollama + gemma3:4b)
 
-18. **test_batch_processor.py** (14 tests) - Batch course processing
-19. **test_llm_client.py** (15 tests) - LLM API integration, real network calls
-20. **test_outline_generator.py** (12+ tests) - Outline generation with real LLM and edge cases
-21. **test_content_generators.py** (10 tests) - Lectures, diagrams, questions generation
-22. **test_new_generators.py** (7 tests) - Study notes and labs generation
-23. **test_pipeline.py** (11+ tests) - Full pipeline orchestration with expanded tests
-24. **test_json_outline_integration.py** (10 tests) - JSON outline integration
-25. **test_pipeline_extended.py** (20 tests) - Additional pipeline scenarios
+21. **test_batch_processor.py** (14 tests) - Batch course processing
+22. **test_llm_client.py** (15 tests) - LLM API integration, real network calls
+23. **test_outline_generator.py** (12+ tests) - Outline generation with real LLM and edge cases
+24. **test_content_generators.py** (10 tests) - Lectures, diagrams, questions generation
+25. **test_new_generators.py** (7 tests) - Study notes and labs generation
+26. **test_pipeline.py** (11+ tests) - Full pipeline orchestration with expanded tests
+27. **test_json_outline_integration.py** (10 tests) - JSON outline integration
+28. **test_pipeline_extended.py** (20 tests) - Additional pipeline scenarios
 
 **Total integration tests**: ~89 tests, run in ~150 seconds with Ollama
 

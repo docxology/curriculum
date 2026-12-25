@@ -229,6 +229,32 @@ class TestErrorCollector:
         assert issue.metadata["category"] == "format"
         assert issue.metadata["impact"] == "high"
 
+    def test_analyze_error_patterns_empty(self):
+        """Test pattern analysis on an empty collector."""
+        collector = ErrorCollector()
+
+        assert collector.analyze_error_patterns() == {
+            'most_common_errors': [],
+            'error_trends': {},
+            'content_type_patterns': {},
+            'severity_distribution': {},
+        }
+
+    def test_analyze_error_patterns_groups_issues(self):
+        """Test pattern analysis returns grouped counts for collected issues."""
+        collector = ErrorCollector()
+        collector.add_error(type="validation", message="Missing examples", content_type="lecture")
+        collector.add_warning(type="validation", message="Word count low", content_type="lecture")
+        collector.add_warning(type="format", message="Question mark missing", content_type="questions")
+
+        patterns = collector.analyze_error_patterns()
+
+        assert patterns['total_issues'] == 3
+        assert patterns['error_trends'] == {'validation': 2, 'format': 1}
+        assert patterns['most_common_errors'][0] == {'type': 'validation', 'count': 2}
+        assert patterns['content_type_patterns']['lecture'] == {'validation': 2}
+        assert patterns['severity_distribution'] == {'CRITICAL': 1, 'WARNING': 2}
+
 
 
 
