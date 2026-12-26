@@ -25,3 +25,7 @@ The historical repository archive is available through its
 
 Code is licensed under [MIT](LICENSE). Documentation, the technical note and the
 course materials under `output/` are licensed under [CC BY 4.0](LICENSE-CONTENT.md).
+
+## Tests and verification
+
+Run the test suite with `python -m pytest -q` (or `uv run pytest -q`). Setup, authoring, and verification details live under [docs/](docs/README.md), including [docs/verification.md](docs/verification.md) and the [API index](docs/api/README.md).
