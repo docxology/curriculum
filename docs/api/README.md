@@ -50,3 +50,5 @@ browser CDN references for Mermaid and syntax highlighting, and it records a
 generation timestamp. The [manuscript build](../manuscript/README.md#render-from-a-clean-checkout)
 reads this markup to generate `output/data/fixture_receipt.json` and
 `output/figures/fixture_assembly.png` before rendering the technical manuscript.
+
+- [Generated API index](index.md)
