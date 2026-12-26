@@ -29,3 +29,9 @@ course materials under `output/` are licensed under [CC BY 4.0](LICENSE-CONTENT.
 ## Tests and verification
 
 Run the test suite with `python -m pytest -q` (or `uv run pytest -q`). Setup, authoring, and verification details live under [docs/](docs/README.md), including [docs/verification.md](docs/verification.md) and the [API index](docs/api/README.md).
+
+## Prerequisites and generate
+
+- Python 3.11+ and `uv`; install the checked-in environment with `uv sync --locked --extra dev`.
+- Author a course specification using [docs/SETUP.md](docs/SETUP.md) and [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+- Generate stages with the [pipeline guide](docs/PIPELINE_GUIDE.md); build the offline website fixture as described in [docs/OFFLINE_FIXTURE.md](docs/OFFLINE_FIXTURE.md).
