@@ -96,6 +96,8 @@ class LectureGenerator(ContentGenerator):
         # Get smart retry system
         retry_system = get_retry_system()
         
+        previous_warnings: list[str] = []
+
         # Retry loop
         for attempt in range(max_retries + 1):
             # Validate prompt quality before generation (proactive validation) - only on first attempt

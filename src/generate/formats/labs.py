@@ -78,6 +78,8 @@ class LabGenerator(ContentGenerator):
         content_reqs = self.config_loader.get_content_requirements()
         lab_reqs = content_reqs.get('lab', {})
         
+        previous_warnings: list[str] = []
+
         # Retry loop
         for attempt in range(max_retries + 1):
             if attempt > 0:

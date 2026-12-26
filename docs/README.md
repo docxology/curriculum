@@ -38,3 +38,4 @@
 - [Verification](verification.md) — reproducible commands and evidence
 - Guides: [getting started](guides/getting-started.md), [testing](guides/testing.md), [manuscript rendering](guides/manuscript-rendering.md), [versioning and releases](guides/versioning-and-releases.md)
 
+- [Generated API index](api/index.md) — module and entry-point reference for the course-generation packages.

@@ -97,6 +97,8 @@ class QuestionGenerator(ContentGenerator):
         # Get smart retry system
         retry_system = get_retry_system()
         
+        previous_warnings: list[str] = []
+
         # Retry loop
         for attempt in range(max_retries + 1):
             if attempt > 0:
