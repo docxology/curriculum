@@ -43,3 +43,9 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 
+
+[tool.ruff]
+line-length = 100
+
+[tool.coverage.report]
+fail_under = 80
