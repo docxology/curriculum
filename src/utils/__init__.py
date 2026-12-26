@@ -4,6 +4,8 @@ This package provides common utilities for file operations, text processing,
 logging setup, and other helper functions.
 """
 
+__version__ = "0.1.0"
+
 from src.utils.helpers import (
     ensure_directory,
     slugify,
