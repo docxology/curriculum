@@ -116,3 +116,9 @@ In the working project, the technical artifacts are
 `output/pdf/curriculum_combined.pdf`, `output/web/index.html`, and the
 validation and source receipts under `output/reports/`. The course HTML
 is the temporary `course.html` produced by Stage 06.
+
+## Repository-standard render path
+
+`docs/manuscript/config.yaml` lists the canonical ordered section `files` for the docxology public-repository standard. Validate and render an offline Markdown/HTML edition with `python scripts/render_manuscript.py --root . --validate-only` and `python scripts/render_manuscript.py --root . --formats md,html`; rendered output and `render_manifest.json` go to `output/manuscript/` and are regenerable.
+The hand-written sections are token-free and listed in `docs/manuscript/config.yaml`; render offline with `python scripts/render_manuscript.py --root . --formats md,html`.
+

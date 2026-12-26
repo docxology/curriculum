@@ -30,3 +30,11 @@
   fixture and the pinned rendering commands.
 - [Historical project notes](other/README.md) include the
   [earlier manuscript scope audit](other/curriculum_manuscript_scope_audit.md).
+
+## Repository standard
+
+- [Documentation index](documentation-index.md) — index of standard and existing documents
+- [Repository standard](repository-standard.md) — the docxology public-repository standard
+- [Verification](verification.md) — reproducible commands and evidence
+- Guides: [getting started](guides/getting-started.md), [testing](guides/testing.md), [manuscript rendering](guides/manuscript-rendering.md), [versioning and releases](guides/versioning-and-releases.md)
+
