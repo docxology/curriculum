@@ -23,6 +23,11 @@ from src.utils.content_analysis import (
     validate_mermaid_syntax
 )
 
+from src.utils.content_analysis.question_fixes import (
+    auto_fix_questions,
+    standardize_question_format,
+)
+
 pytestmark = pytest.mark.unit
 
 
@@ -366,6 +371,44 @@ class TestLabAnalysis:
         
         # Should count numbered steps (both regular and indented)
         assert metrics['procedure_steps'] >= 8
+
+
+class TestQuestionFormatting:
+    """Keep numbered markers separate from references in the question text."""
+
+    @pytest.mark.parametrize("level", range(2, 7))
+    def test_heading_levels(self, level: int) -> None:
+        """Consume the whole heading and leave the prompt on the next line."""
+        source = f"{'#' * level} Question 12\nWhat is the sum?"
+        expected = "**Question 12:**\nWhat is the sum?"
+        assert standardize_question_format(source) == (expected, 1)
+        assert standardize_question_format(expected) == (expected, 0)
+        fixed, summary = auto_fix_questions(source)
+        assert fixed == expected
+        assert summary["total_fixes"] == 1
+
+    def test_mixed_markers(self) -> None:
+        """Keep indentation, punctuation, line breaks and the exact fix count."""
+        source = (
+            "Intro\r\n  ### question 7 : Why?\r\n\r\n"
+            "Q 8: Where?\nq9: How?\n**Question 10**: When?\n**Question 11**"
+        )
+        expected = (
+            "Intro\r\n  **Question 7:** Why?\r\n\r\n"
+            "**Question 8:** Where?\n**Question 9:** How?\n"
+            "**Question 10:** When?\n**Question 11:**"
+        )
+        assert standardize_question_format(source) == (expected, 5)
+
+    def test_non_markers(self) -> None:
+        """Leave prose, code indentation and split tokens untouched."""
+        source = (
+            "Compare Q1: totals with FAQ2: and ## Question 3 here.\n"
+            "# Question 4\n####### Question 5\n### Question 6b\n"
+            "    Q7: code example\nQ\n8: split token\n## Question\n9"
+        )
+        assert standardize_question_format(source) == (source, 0)
+        assert auto_fix_questions(source)[0] == source
 
 
 class TestQuestionsAnalysis:

@@ -2,24 +2,44 @@ version = 1
 
 [[annotations]]
 path = [
-  "src/**",
-  "tests/**",
-  "scripts/**",
-  "docs/**",
-  "config/**",
-  "output/**",
-  ".github/**",
-  "*.md",
-  "*.cff",
-  "*.toml",
-  "*.yaml",
-  "*.yml",
-  "*.json",
-  "*.lock",
-  "*.ini",
+  "src/*.py",
+  "src/**/*.py",
+  "scripts/*.py",
+  "scripts/**/*.py",
+  "tests/*.py",
+  "tests/**/*.py",
+  "tests/fixtures/*.json",
+  "tests/fixtures/*.yaml",
+  "tests/fixtures/*.mmd",
+  "config/*.yaml",
+  "config/**/*.yaml",
+  "docs/manuscript/config.yaml",
+  ".github/workflows/**",
+  ".gitattributes",
+  ".gitignore",
+  ".python-version",
+  "CITATION.cff",
+  "REUSE.toml",
+  "codemeta.json",
+  "compliance_profile.yaml",
+  "pyproject.toml",
+  "pytest.ini",
+  "uv.lock",
   "run.sh",
   "LICENSE",
 ]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Daniel Ari Friedman"
+SPDX-FileCopyrightText = "2025-2026 Daniel Ari Friedman"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = [
+  "*.md",
+  "**/*.md",
+  "docs/manuscript/references.bib",
+  "docs/manuscript/figures/**",
+  "output/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025-2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "CC-BY-4.0"

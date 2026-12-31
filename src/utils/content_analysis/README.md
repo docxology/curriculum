@@ -273,32 +273,20 @@ Auto-correction functions for common question format issues.
 **Functions**:
 - `fix_missing_question_marks(questions_text)` - Add missing question marks
 - `fix_mc_options(questions_text)` - Fix MC question option formatting
-- `fix_question_format(questions_text)` - Comprehensive format fix
+- `standardize_question_format(questions_text)` - Normalize numbered question markers
+- `auto_fix_questions(questions_text)` - Apply all fixes and return counts by kind
 
-**Auto-Fixes**:
-- Adds missing question marks
-- Ensures MC questions have 4 options (A, B, C, D)
-- Standardizes question format
-- Fixes option formatting
+The formatter recognizes level 2–6 Markdown headings and short labels such
+as `Q1:` and `Q 2:` at the start of a line. It leaves those forms alone
+within a sentence and keeps a prompt on its own line after a heading.
+Bold labels such as `**Question 2**` can also be reformatted inline.
 
-**Usage**:
 ```python
-from src.utils.content_analysis.question_fixes import (
-    fix_missing_question_marks,
-    fix_mc_options,
-    fix_question_format,
-)
+from src.utils.content_analysis.question_fixes import standardize_question_format
 
-questions = "**Question 1:** What is DNA\nA) Option 1\nB) Option 2"
-
-# Fix missing question marks
-fixed_text, fix_count = fix_missing_question_marks(questions)
-
-# Fix MC options
-fixed_text, fix_count = fix_mc_options(fixed_text)
-
-# Comprehensive fix
-fixed_text, fixes = fix_question_format(questions)
+text, count = standardize_question_format("### Question 1\nWhat is the sum?")
+assert text == "**Question 1:**\nWhat is the sum?"
+assert count == 1
 ```
 
 ## Compliance Status

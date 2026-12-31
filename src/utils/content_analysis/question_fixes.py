@@ -13,6 +13,10 @@ from typing import Dict, List, Tuple
 
 logger = logging.getLogger(__name__)
 
+# Markdown allows up to three leading spaces. Keep markers on a single line.
+_QUESTION_HEADING = r"^( {0,3})#{2,6}[ \t]+Question[ \t]+(\d+)\b(?:[ \t]*:)?"
+_SHORT_QUESTION = r"^( {0,3})Q[ \t]*(\d+)[ \t]*:"
+
 
 def fix_missing_question_marks(questions_text: str) -> Tuple[str, int]:
     """Add missing question marks to questions that don't end with '?'.
@@ -28,11 +32,11 @@ def fix_missing_question_marks(questions_text: str) -> Tuple[str, int]:
     
     # Pattern to find question markers and their content
     question_patterns = [
-        r'(\*\*Question\s+\d+:\*\*[^\n]*)',  # **Question N:**
-        r'(\*\*Question\s+\d+\*\*:?[^\n]*)',  # **Question N** or **Question N**:
-        r'(##\s+Question\s+\d+[^\n]*)',      # ## Question N
-        r'(###\s+Question\s+\d+[^\n]*)',      # ### Question N
-        r'(Q\s*\d+\s*:[^\n]*)',              # Q1: or Q 1:
+        # A standalone label has no inline question to punctuate.
+        r"(\*\*Question[ \t]+\d+:\*\*(?=[ \t]*\S)[^\n]*)",
+        r"(\*\*Question[ \t]+\d+\*\*:?[^\n]*)",
+        rf"({_QUESTION_HEADING}[^\n]*)",
+        rf"({_SHORT_QUESTION}[^\n]*)",
     ]
     
     for pattern in question_patterns:
@@ -135,26 +139,17 @@ def standardize_question_format(questions_text: str) -> Tuple[str, int]:
     fixed_text = questions_text
     fix_count = 0
     
-    # Convert various formats to **Question N:**
     replacements = [
-        # **Question N** (no colon) -> **Question N:**
-        (r'\*\*Question\s+(\d+)\*\*(?!:)', r'**Question \1:**'),
-        # **Question N**: (colon outside) -> **Question N:**
-        (r'\*\*Question\s+(\d+)\*\*:', r'**Question \1:**'),
-        # ## Question N -> **Question N:**
-        (r'##\s+Question\s+(\d+)', r'**Question \1:**'),
-        # ### Question N -> **Question N:**
-        (r'###\s+Question\s+(\d+)', r'**Question \1:**'),
-        # Q1: or Q 1: -> **Question 1:**
-        (r'Q\s*(\d+)\s*:', r'**Question \1:**'),
+        (r"\*\*Question[ \t]+(\d+)\*\*:?", r"**Question \1:**"),
+        (_QUESTION_HEADING, r"\1**Question \2:**"),
+        (_SHORT_QUESTION, r"\1**Question \2:**"),
     ]
-    
     for pattern, replacement in replacements:
-        matches = len(re.findall(pattern, fixed_text, re.IGNORECASE))
-        if matches > 0:
-            fix_count += matches
-            fixed_text = re.sub(pattern, replacement, fixed_text, flags=re.IGNORECASE)
-    
+        fixed_text, count = re.subn(
+            pattern, replacement, fixed_text, flags=re.IGNORECASE | re.MULTILINE
+        )
+        fix_count += count
+
     return fixed_text, fix_count
 
 

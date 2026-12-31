@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import tomllib
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,6 +124,38 @@ def test_manuscript_contract() -> None:
         assert path.stat().st_size > 0, f"empty section: {name}"
         text = path.read_text(encoding="utf-8")
         assert not PLACEHOLDER.search(text), f"unresolved placeholder in {name}"
+
+
+def test_content_and_software_licenses() -> None:
+    """Require distinct, non-overlapping SPDX terms for prose and code."""
+    annotations = tomllib.loads(_read("REUSE.toml"))["annotations"]
+    for path, expected in {
+        "README.md": "CC-BY-4.0",
+        "docs/manuscript/00_abstract.md": "CC-BY-4.0",
+        "docs/manuscript/references.bib": "CC-BY-4.0",
+        "docs/manuscript/config.yaml": "MIT",
+        "docs/manuscript/figures/example.svg": "CC-BY-4.0",
+        "output/course/outline.json": "CC-BY-4.0",
+        "src/utils/content_analysis/README.md": "CC-BY-4.0",
+        "src/utils/content_analysis/question_fixes.py": "MIT",
+        "scripts/run_pipeline.py": "MIT",
+        "tests/test_repository_standard.py": "MIT",
+        "config/course_config.yaml": "MIT",
+        "pyproject.toml": "MIT",
+    }.items():
+        licenses = {
+            row["SPDX-License-Identifier"]
+            for row in annotations
+            if any(fnmatchcase(path, pattern) for pattern in row["path"])
+        }
+        assert licenses == {expected}, path
+    assert "Attribution 4.0 International" in _read("LICENSES/CC-BY-4.0.txt")
+
+
+def test_codemeta_description() -> None:
+    """Distinguish a software summary from the publication banner."""
+    description = json.loads(_read("codemeta.json"))["description"].strip()
+    assert description and not description.casefold().startswith("publication:")
 
 
 def test_version_consistency() -> None:
