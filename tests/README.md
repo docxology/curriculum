@@ -298,12 +298,19 @@ Outline parser edge case handling:
 - Robustness tests (very long names, special unicode, HTML tags)
 - Error recovery
 
-### test_content_analysis.py (10 tests)
-Content analysis and quality checks:
+### test_content_analysis.py
+
+Content analysis and quality checks include
 - Content structure validation
 - Quality metrics
 - Statistics gathering
+- Question heading levels, short labels, inline uses of both and repeat formatting
 - Edge case handling
+
+### test_repository_standard.py
+
+Checks include the software summary and the REUSE license assignments for
+code, configuration, documentation and course materials.
 
 ## Fixtures
 
